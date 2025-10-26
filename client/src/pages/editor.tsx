@@ -261,7 +261,17 @@ export default function Editor() {
         <div className="flex flex-col flex-1 overflow-hidden">
           <EditorToolbar
             onFormat={handleFormat}
-            onExport={() => setExportDialogOpen(true)}
+            onExport={() => {
+              if (!currentDocumentId) {
+                toast({
+                  title: "No document selected",
+                  description: "Please create or select a document to export.",
+                  variant: "destructive",
+                });
+                return;
+              }
+              setExportDialogOpen(true);
+            }}
             sidebarOpen={sidebarOpen}
             onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           />
@@ -289,9 +299,17 @@ export default function Editor() {
       <ExportDialog
         open={exportDialogOpen}
         onOpenChange={setExportDialogOpen}
-        onExport={(format, templateId, customTemplate) =>
-          exportDocumentMutation.mutate({ format, templateId, customTemplate })
-        }
+        onExport={(format, templateId, customTemplate) => {
+          if (!currentDocumentId) {
+            toast({
+              title: "No document selected",
+              description: "Please create or select a document to export.",
+              variant: "destructive",
+            });
+            return;
+          }
+          exportDocumentMutation.mutate({ format, templateId, customTemplate });
+        }}
         isExporting={exportDocumentMutation.isPending}
       />
     </SidebarProvider>
